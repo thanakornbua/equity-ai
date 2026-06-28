@@ -53,7 +53,7 @@ def test_system_health_returns_enveloped_ready_state(tmp_path: Path) -> None:
         "environment": "test",
         "data_root": str(tmp_path / "data"),
         "model_provider": "disabled",
-        "database_current_version": "0004",
+        "database_current_version": "0005",
         "storage_ready": True,
     }
     assert response.meta.trace_id == "trace-health"

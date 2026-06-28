@@ -240,6 +240,38 @@
               "type": "integer",
               "title": "Company Id"
             }
+          },
+          {
+            "name": "form_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by form type, e.g. 10-K or 10-Q.",
+              "title": "Form Type"
+            },
+            "description": "Filter by form type, e.g. 10-K or 10-Q."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "description": "Maximum number of filings to return.",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "Maximum number of filings to return."
           }
         ],
         "responses": {
@@ -335,6 +367,228 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiEnvelope_FilingDownloadResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/filings/{filing_id}/parse": {
+      "post": {
+        "tags": [
+          "filings"
+        ],
+        "summary": "Parse filing HTML into sections and text chunks",
+        "description": "Parse the downloaded primary document into structured sections and retrieval chunks.",
+        "operationId": "parse_filing",
+        "parameters": [
+          {
+            "name": "filing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Filing Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_FilingParseResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/filings/{filing_id}/sections": {
+      "get": {
+        "tags": [
+          "filings"
+        ],
+        "summary": "List parsed sections for a filing",
+        "description": "Return the structured sections extracted from a parsed filing.",
+        "operationId": "list_filing_sections",
+        "parameters": [
+          {
+            "name": "filing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Filing Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_list_FilingSectionResponse__"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/filings/{filing_id}/extract-xbrl": {
+      "post": {
+        "tags": [
+          "xbrl"
+        ],
+        "summary": "Fetch and store XBRL financial facts for a filing",
+        "description": "Download all XBRL facts for the filing's company, filter to this accession, and persist.",
+        "operationId": "extract_xbrl_facts",
+        "parameters": [
+          {
+            "name": "filing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Filing Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_XbrlExtractResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/filings/{filing_id}/xbrl-facts": {
+      "get": {
+        "tags": [
+          "xbrl"
+        ],
+        "summary": "List stored XBRL facts for a filing",
+        "description": "Return stored XBRL facts for a filing with optional taxonomy and concept filters.",
+        "operationId": "list_xbrl_facts",
+        "parameters": [
+          {
+            "name": "filing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Filing Id"
+            }
+          },
+          {
+            "name": "taxonomy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by taxonomy (us-gaap, dei).",
+              "title": "Taxonomy"
+            },
+            "description": "Filter by taxonomy (us-gaap, dei)."
+          },
+          {
+            "name": "concept",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by concept name substring.",
+              "title": "Concept"
+            },
+            "description": "Filter by concept name substring."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "description": "Maximum number of facts to return.",
+              "default": 200,
+              "title": "Limit"
+            },
+            "description": "Maximum number of facts to return."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_list_XbrlFactResponse__"
                 }
               }
             }
@@ -537,6 +791,32 @@
         ],
         "title": "ApiEnvelope[FilingDownloadResponse]"
       },
+      "ApiEnvelope_FilingParseResponse_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FilingParseResponse",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[FilingParseResponse]"
+      },
       "ApiEnvelope_HealthResponse_": {
         "properties": {
           "data": {
@@ -589,6 +869,32 @@
         ],
         "title": "ApiEnvelope[ModelStatusResponse]"
       },
+      "ApiEnvelope_XbrlExtractResponse_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/XbrlExtractResponse",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[XbrlExtractResponse]"
+      },
       "ApiEnvelope_list_FilingResponse__": {
         "properties": {
           "data": {
@@ -618,6 +924,66 @@
           "meta"
         ],
         "title": "ApiEnvelope[list[FilingResponse]]"
+      },
+      "ApiEnvelope_list_FilingSectionResponse__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FilingSectionResponse"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[list[FilingSectionResponse]]"
+      },
+      "ApiEnvelope_list_XbrlFactResponse__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/XbrlFactResponse"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[list[XbrlFactResponse]]"
       },
       "ApiError": {
         "properties": {
@@ -938,6 +1304,39 @@
         "title": "FilingDownloadResponse",
         "description": "Result of a filing document download request."
       },
+      "FilingParseResponse": {
+        "properties": {
+          "filing_id": {
+            "type": "integer",
+            "title": "Filing Id",
+            "description": "Internal filing identifier."
+          },
+          "sections_created": {
+            "type": "integer",
+            "title": "Sections Created",
+            "description": "Number of sections persisted."
+          },
+          "chunks_created": {
+            "type": "integer",
+            "title": "Chunks Created",
+            "description": "Number of text chunks persisted."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Updated filing status."
+          }
+        },
+        "type": "object",
+        "required": [
+          "filing_id",
+          "sections_created",
+          "chunks_created",
+          "status"
+        ],
+        "title": "FilingParseResponse",
+        "description": "Result of parsing a filing into sections and chunks."
+      },
       "FilingResponse": {
         "properties": {
           "id": {
@@ -1009,6 +1408,64 @@
         ],
         "title": "FilingResponse",
         "description": "SEC filing metadata response."
+      },
+      "FilingSectionResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Internal section identifier."
+          },
+          "filing_id": {
+            "type": "integer",
+            "title": "Filing Id",
+            "description": "Filing this section belongs to."
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id",
+            "description": "Parent section identifier if nested."
+          },
+          "canonical_name": {
+            "type": "string",
+            "title": "Canonical Name",
+            "description": "Stable snake_case section identifier."
+          },
+          "heading": {
+            "type": "string",
+            "title": "Heading",
+            "description": "Original heading text from the filing."
+          },
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence",
+            "description": "Zero-based order within the filing."
+          },
+          "chunk_count": {
+            "type": "integer",
+            "title": "Chunk Count",
+            "description": "Number of text chunks in this section."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filing_id",
+          "parent_id",
+          "canonical_name",
+          "heading",
+          "sequence",
+          "chunk_count"
+        ],
+        "title": "FilingSectionResponse",
+        "description": "One logical section of a parsed filing."
       },
       "HTTPValidationError": {
         "properties": {
@@ -1321,6 +1778,162 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "XbrlExtractResponse": {
+        "properties": {
+          "filing_id": {
+            "type": "integer",
+            "title": "Filing Id",
+            "description": "Internal filing identifier."
+          },
+          "facts_created": {
+            "type": "integer",
+            "title": "Facts Created",
+            "description": "Number of XBRL facts persisted."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Updated filing status."
+          }
+        },
+        "type": "object",
+        "required": [
+          "filing_id",
+          "facts_created",
+          "status"
+        ],
+        "title": "XbrlExtractResponse",
+        "description": "Result of a XBRL fact extraction request."
+      },
+      "XbrlFactResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Internal fact identifier."
+          },
+          "filing_id": {
+            "type": "integer",
+            "title": "Filing Id",
+            "description": "Filing this fact belongs to."
+          },
+          "taxonomy": {
+            "type": "string",
+            "title": "Taxonomy",
+            "description": "XBRL taxonomy (us-gaap, dei, ifrs-full)."
+          },
+          "concept": {
+            "type": "string",
+            "title": "Concept",
+            "description": "XBRL concept name."
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "description": "Human-readable concept label."
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "description": "Unit of measure (USD, shares, pure)."
+          },
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "description": "Raw string representation of the fact value."
+          },
+          "numeric_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numeric Value",
+            "description": "Parsed numeric value if applicable."
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start",
+            "description": "Period start date for duration facts."
+          },
+          "period_end": {
+            "type": "string",
+            "title": "Period End",
+            "description": "Period end or instant date."
+          },
+          "fiscal_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Year",
+            "description": "Fiscal year (e.g., 2024)."
+          },
+          "fiscal_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Period",
+            "description": "Fiscal period (FY, Q1, Q2, Q3, Q4)."
+          },
+          "frame": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frame",
+            "description": "SEC CY frame string."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filing_id",
+          "taxonomy",
+          "concept",
+          "label",
+          "unit",
+          "value",
+          "numeric_value",
+          "period_start",
+          "period_end",
+          "fiscal_year",
+          "fiscal_period",
+          "frame"
+        ],
+        "title": "XbrlFactResponse",
+        "description": "One XBRL financial fact from a SEC filing."
       }
     }
   }

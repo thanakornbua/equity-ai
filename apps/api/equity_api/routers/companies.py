@@ -4,7 +4,7 @@ from typing import Annotated
 
 from equity_domain.companies.models import Company, Security
 from equity_domain.filings.models import Filing
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 
 from equity_api.dependencies.services import get_company_metadata_service
 from equity_api.dto.companies import (
@@ -113,12 +113,16 @@ def list_company_filings(
     request: Request,
     company_id: int,
     service: CompanyServiceDependency,
+    form_type: str | None = Query(default=None, description="Filter by form type, e.g. 10-K or 10-Q."),
+    limit: int = Query(default=50, ge=1, le=500, description="Maximum number of filings to return."),
 ) -> ApiEnvelope[list[FilingResponse]]:
     """Return locally stored filing metadata for a company."""
 
     filings = service.list_filings(company_id)
+    if form_type:
+        filings = [f for f in filings if f.form_type == form_type.upper()]
     return ApiEnvelope(
-        data=[filing_response(filing) for filing in filings],
+        data=[filing_response(filing) for filing in filings[:limit]],
         meta=ResponseMeta(trace_id=str(request.state.trace_id)),
     )
 

@@ -70,8 +70,8 @@ def test_admin_database_status_reports_migration_version(tmp_path: Path) -> None
 
     response = get_admin_database_status(request_with_trace_id("trace-db"), service)
 
-    assert response.data.current_version == "0004"
-    assert response.data.applied_versions == ["0001", "0002", "0003", "0004"]
+    assert response.data.current_version == "0005"
+    assert response.data.applied_versions == ["0001", "0002", "0003", "0004", "0005"]
     assert response.meta.trace_id == "trace-db"
 
 

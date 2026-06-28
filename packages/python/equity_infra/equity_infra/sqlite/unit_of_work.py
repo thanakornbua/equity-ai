@@ -12,6 +12,7 @@ from equity_infra.sqlite.repositories.filing_sections import (
 )
 from equity_infra.sqlite.repositories.filings import SQLiteFilingRepository
 from equity_infra.sqlite.repositories.source_documents import SQLiteSourceDocumentRepository
+from equity_infra.sqlite.repositories.xbrl_facts import SQLiteXbrlFactRepository
 
 
 class SQLiteUnitOfWork:
@@ -32,6 +33,7 @@ class SQLiteUnitOfWork:
         self.source_documents: SQLiteSourceDocumentRepository
         self.filing_sections: SQLiteFilingSectionRepository
         self.source_chunks: SQLiteSourceChunkRepository
+        self.xbrl_facts: SQLiteXbrlFactRepository
 
     def __enter__(self) -> "SQLiteUnitOfWork":
         """Open a session and repository set."""
@@ -42,6 +44,7 @@ class SQLiteUnitOfWork:
         self.source_documents = SQLiteSourceDocumentRepository(self.session)
         self.filing_sections = SQLiteFilingSectionRepository(self.session)
         self.source_chunks = SQLiteSourceChunkRepository(self.session)
+        self.xbrl_facts = SQLiteXbrlFactRepository(self.session)
         return self
 
     def __exit__(

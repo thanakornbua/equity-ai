@@ -1,14 +1,20 @@
-"""Filing detail and artifact download endpoints."""
+"""Filing detail, artifact download, parse, and section endpoints."""
 
 from typing import Annotated
 
-from equity_domain.filings.models import Filing, SourceDocument
+from equity_domain.filings.models import Filing, FilingSection, SourceDocument
 from fastapi import APIRouter, Depends, Request
 
 from equity_api.dependencies.services import get_filing_download_service
 from equity_api.dto.envelope import ApiEnvelope, ResponseMeta
-from equity_api.dto.filings import FilingDetailResponse, FilingDownloadResponse, SourceDocumentResponse
-from equity_api.services.filings import FilingDownloadService
+from equity_api.dto.filings import (
+    FilingDetailResponse,
+    FilingDownloadResponse,
+    FilingParseResponse,
+    FilingSectionResponse,
+    SourceDocumentResponse,
+)
+from equity_api.services.filings import FilingDownloadService  # noqa: F401 used as DI type
 
 router = APIRouter(prefix="/filings", tags=["filings"])
 FilingServiceDependency = Annotated[FilingDownloadService, Depends(get_filing_download_service)]
@@ -58,6 +64,51 @@ def download_filing(
     )
 
 
+@router.post(
+    "/{filing_id}/parse",
+    operation_id="parse_filing",
+    summary="Parse filing HTML into sections and text chunks",
+    response_model=ApiEnvelope[FilingParseResponse],
+)
+def parse_filing(
+    request: Request,
+    filing_id: int,
+    service: FilingServiceDependency,
+) -> ApiEnvelope[FilingParseResponse]:
+    """Parse the downloaded primary document into structured sections and retrieval chunks."""
+
+    result = service.parse_filing(filing_id)
+    return ApiEnvelope(
+        data=FilingParseResponse(
+            filing_id=result.filing_id,
+            sections_created=result.sections_created,
+            chunks_created=result.chunks_created,
+            status=result.status,
+        ),
+        meta=ResponseMeta(trace_id=str(request.state.trace_id)),
+    )
+
+
+@router.get(
+    "/{filing_id}/sections",
+    operation_id="list_filing_sections",
+    summary="List parsed sections for a filing",
+    response_model=ApiEnvelope[list[FilingSectionResponse]],
+)
+def list_filing_sections(
+    request: Request,
+    filing_id: int,
+    service: FilingServiceDependency,
+) -> ApiEnvelope[list[FilingSectionResponse]]:
+    """Return the structured sections extracted from a parsed filing."""
+
+    section_pairs = service.get_filing_sections(filing_id)
+    return ApiEnvelope(
+        data=[filing_section_response(section, chunk_count) for section, chunk_count in section_pairs],
+        meta=ResponseMeta(trace_id=str(request.state.trace_id)),
+    )
+
+
 def source_document_response(doc: SourceDocument) -> SourceDocumentResponse:
     """Map a domain source document to an API response."""
 
@@ -87,4 +138,18 @@ def filing_detail_response(filing: Filing, docs: list[SourceDocument]) -> Filing
         is_amendment=filing.is_amendment,
         status=filing.status,
         source_documents=[source_document_response(doc) for doc in docs],
+    )
+
+
+def filing_section_response(section: FilingSection, chunk_count: int) -> FilingSectionResponse:
+    """Map a domain filing section to an API response."""
+
+    return FilingSectionResponse(
+        id=section.id,
+        filing_id=section.filing_id,
+        parent_id=section.parent_id,
+        canonical_name=section.canonical_name,
+        heading=section.heading,
+        sequence=section.sequence,
+        chunk_count=chunk_count,
     )

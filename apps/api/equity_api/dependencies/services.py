@@ -12,6 +12,7 @@ from equity_api.dependencies.config import get_config
 from equity_api.services.admin import AdminService
 from equity_api.services.companies import CompanyMetadataService
 from equity_api.services.filings import FilingDownloadService
+from equity_api.services.xbrl import XbrlExtractionService
 
 ConfigDependency = Annotated[AppConfig, Depends(get_config)]
 
@@ -40,4 +41,14 @@ def get_filing_download_service(config: ConfigDependency) -> FilingDownloadServi
         unit_of_work=SQLiteUnitOfWork(engine),
         artifact_store=ArtifactStore(config.data_root),
         download_client=HttpSecMetadataClient(config.sec_user_agent),
+    )
+
+
+def get_xbrl_extraction_service(config: ConfigDependency) -> XbrlExtractionService:
+    """Return the XBRL financial fact extraction service."""
+
+    engine = create_sqlite_engine(config.database_path)
+    return XbrlExtractionService(
+        unit_of_work=SQLiteUnitOfWork(engine),
+        xbrl_client=HttpSecMetadataClient(config.sec_user_agent),
     )

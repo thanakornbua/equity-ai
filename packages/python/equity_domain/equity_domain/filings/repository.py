@@ -12,6 +12,8 @@ from equity_domain.filings.models import (
     SourceChunkInput,
     SourceDocument,
     SourceDocumentInput,
+    XbrlFact,
+    XbrlFactInput,
 )
 
 
@@ -65,3 +67,25 @@ class SourceChunkRepository(Protocol):
 
     def list_for_section(self, section_id: int) -> list[SourceChunk]:
         """Return chunks for a section ordered by chunk index."""
+
+
+class XbrlFactRepository(Protocol):
+    """Persistence contract for XBRL financial facts."""
+
+    def add(self, fact: XbrlFactInput) -> XbrlFact:
+        """Persist one XBRL fact and return the created entity."""
+
+    def add_batch(self, facts: list[XbrlFactInput]) -> int:
+        """Persist multiple XBRL facts and return the count inserted."""
+
+    def delete_for_filing(self, filing_id: int) -> int:
+        """Delete all XBRL facts for a filing and return the count removed."""
+
+    def list_for_filing(
+        self,
+        filing_id: int,
+        taxonomy: str | None = None,
+        concept: str | None = None,
+        limit: int = 200,
+    ) -> list[XbrlFact]:
+        """Return XBRL facts for a filing with optional filters."""

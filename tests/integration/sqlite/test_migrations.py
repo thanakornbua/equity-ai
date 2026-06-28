@@ -14,8 +14,8 @@ def test_apply_and_rollback_metadata_migrations(tmp_path: Path) -> None:
     database_path = tmp_path / "equity-ai.sqlite3"
     migrator = SQLiteMigrator(database_path=database_path, migrations_path=MIGRATIONS_PATH)
 
-    assert migrator.apply_all() == ["0001", "0002", "0003", "0004"]
-    assert migrator.current_version() == "0004"
+    assert migrator.apply_all() == ["0001", "0002", "0003", "0004", "0005"]
+    assert migrator.current_version() == "0005"
 
     with sqlite3.connect(database_path) as connection:
         table_names = {
@@ -34,10 +34,11 @@ def test_apply_and_rollback_metadata_migrations(tmp_path: Path) -> None:
         "source_documents",
         "filing_sections",
         "source_chunks",
+        "xbrl_facts",
     } <= table_names
 
-    assert migrator.rollback_last() == "0004"
-    assert migrator.current_version() == "0003"
+    assert migrator.rollback_last() == "0005"
+    assert migrator.current_version() == "0004"
 
     with sqlite3.connect(database_path) as connection:
         table_names = {
@@ -47,8 +48,9 @@ def test_apply_and_rollback_metadata_migrations(tmp_path: Path) -> None:
             )
         }
 
-    assert "filing_sections" not in table_names
-    assert "source_chunks" not in table_names
+    assert "xbrl_facts" not in table_names
+    assert "filing_sections" in table_names
+    assert "source_chunks" in table_names
     assert "source_documents" in table_names
     assert "filings" in table_names
     assert "companies" in table_names

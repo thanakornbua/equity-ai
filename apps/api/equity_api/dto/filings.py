@@ -1,7 +1,6 @@
-"""Filing detail and source document API DTOs."""
+"""Filing detail, source document, section, and chunk API DTOs."""
 
 from datetime import datetime
-from pathlib import Path
 
 from pydantic import BaseModel, Field
 
@@ -41,4 +40,25 @@ class FilingDownloadResponse(BaseModel):
 
     filing_id: int = Field(description="Internal filing identifier.")
     documents_saved: int = Field(description="Number of new artifact records created.")
+    status: str = Field(description="Updated filing status.")
+
+
+class FilingSectionResponse(BaseModel):
+    """One logical section of a parsed filing."""
+
+    id: int = Field(description="Internal section identifier.")
+    filing_id: int = Field(description="Filing this section belongs to.")
+    parent_id: int | None = Field(description="Parent section identifier if nested.")
+    canonical_name: str = Field(description="Stable snake_case section identifier.")
+    heading: str = Field(description="Original heading text from the filing.")
+    sequence: int = Field(description="Zero-based order within the filing.")
+    chunk_count: int = Field(description="Number of text chunks in this section.")
+
+
+class FilingParseResponse(BaseModel):
+    """Result of parsing a filing into sections and chunks."""
+
+    filing_id: int = Field(description="Internal filing identifier.")
+    sections_created: int = Field(description="Number of sections persisted.")
+    chunks_created: int = Field(description="Number of text chunks persisted.")
     status: str = Field(description="Updated filing status.")

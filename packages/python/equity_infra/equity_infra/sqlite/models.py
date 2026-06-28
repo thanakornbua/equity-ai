@@ -104,3 +104,24 @@ class SourceChunkRecord(SQLModel, table=True):
     token_count: int = Field(default=0, nullable=False)
     source_location: str | None = Field(default=None)
     created_at: datetime = Field(nullable=False)
+
+
+class XbrlFactRecord(SQLModel, table=True):
+    """SQLModel mapping for the `xbrl_facts` table."""
+
+    __tablename__ = "xbrl_facts"
+
+    id: int | None = Field(default=None, primary_key=True)
+    filing_id: int = Field(foreign_key="filings.id", nullable=False, index=True)
+    taxonomy: str = Field(nullable=False)
+    concept: str = Field(nullable=False)
+    label: str | None = Field(default=None)
+    unit: str = Field(nullable=False)
+    value: str = Field(nullable=False)
+    numeric_value: float | None = Field(default=None)
+    period_start: str | None = Field(default=None)
+    period_end: str = Field(nullable=False)
+    fiscal_year: int | None = Field(default=None)
+    fiscal_period: str | None = Field(default=None)
+    frame: str | None = Field(default=None)
+    created_at: datetime = Field(nullable=False)

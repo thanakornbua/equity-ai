@@ -92,6 +92,8 @@ def test_list_company_filings_route_returns_metadata() -> None:
         request_with_trace_id("trace-filings"),
         1,
         FakeCompanyService(),
+        form_type=None,
+        limit=50,
     )
 
     assert response.meta.trace_id == "trace-filings"

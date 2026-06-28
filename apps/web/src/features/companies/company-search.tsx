@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { FormEvent, useState } from "react";
 
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -62,7 +63,8 @@ export function CompanySearch() {
               items={searchQuery.data.data.local.map((company) => ({
                 key: company.cik,
                 title: company.legal_name,
-                detail: `CIK ${company.cik}`
+                detail: `CIK ${company.cik}`,
+                filingsHref: `/filings?company_id=${company.id}`
               }))}
               title="Local"
             />
@@ -97,8 +99,14 @@ export function CompanySearch() {
       {syncMutation.isPending ? <StatusBadge label="Syncing SEC metadata" tone="pending" /> : null}
       {syncMutation.isError ? <StatusBadge label="SEC metadata sync failed" tone="error" /> : null}
       {syncMutation.data ? (
-        <div className="rounded border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          Synced {syncMutation.data.data.company.legal_name}: {syncMutation.data.data.filings_synced} filings.
+        <div className="flex items-center justify-between rounded border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+          <span>Synced {syncMutation.data.data.company.legal_name}: {syncMutation.data.data.filings_synced} filings.</span>
+          <Link
+            className="ml-4 font-medium underline underline-offset-2"
+            href={`/filings?company_id=${syncMutation.data.data.company.id}`}
+          >
+            View filings →
+          </Link>
         </div>
       ) : null}
     </div>
@@ -111,7 +119,7 @@ function ResultColumn({
   emptyMessage
 }: {
   title: string;
-  items: Array<{ key: string; title: string; detail: string }>;
+  items: Array<{ key: string; title: string; detail: string; filingsHref?: string }>;
   emptyMessage: string;
 }) {
   return (
@@ -125,6 +133,11 @@ function ResultColumn({
             <div className="rounded border border-border p-3" key={item.key}>
               <p className="font-medium">{item.title}</p>
               <p className="mt-1 text-sm text-muted">{item.detail}</p>
+              {item.filingsHref ? (
+                <Link className="mt-2 inline-block text-sm font-medium underline underline-offset-2" href={item.filingsHref}>
+                  View filings →
+                </Link>
+              ) : null}
             </div>
           ))
         )}

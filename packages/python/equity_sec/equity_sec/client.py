@@ -22,3 +22,10 @@ class SecFilingDownloadClient(Protocol):
         self, cik: str, accession_number: str, document_name: str
     ) -> bytes:
         """Download a raw filing document from SEC EDGAR archives."""
+
+
+class SecXbrlClient(Protocol):
+    """Client contract for fetching XBRL financial facts from SEC."""
+
+    def get_company_xbrl_facts(self, cik: str) -> dict:
+        """Fetch all XBRL facts for a company from the companyfacts API."""

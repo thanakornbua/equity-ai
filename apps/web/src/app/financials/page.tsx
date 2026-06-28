@@ -1,11 +1,8 @@
-import { WorkspaceEmptyState } from "@/features/workspace/workspace-empty-state";
+import { XbrlFactsBrowser } from "@/features/financials/xbrl-facts-browser";
 
-export default function FinancialsPage() {
-  return (
-    <WorkspaceEmptyState
-      message="Financial statement tables and metrics will be populated from normalized XBRL facts in the financial pipeline sprints."
-      title="Financial workbench is ready for normalized data"
-    />
-  );
+export default async function FinancialsPage({ searchParams }: { searchParams: Promise<{ filing_id?: string }> }) {
+  const params = await searchParams;
+  const parsed = params.filing_id ? Number.parseInt(params.filing_id, 10) : undefined;
+  const initialFilingId = Number.isFinite(parsed) && parsed! > 0 ? parsed : undefined;
+  return <XbrlFactsBrowser initialFilingId={initialFilingId} />;
 }
-

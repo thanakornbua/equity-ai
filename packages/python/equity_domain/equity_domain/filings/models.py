@@ -158,3 +158,41 @@ class SourceChunk:
     token_count: int
     source_location: str | None
     created_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class XbrlFactInput:
+    """Input required to persist one XBRL fact from a filing."""
+
+    filing_id: int
+    taxonomy: str
+    concept: str
+    unit: str
+    value: str
+    period_end: date
+    label: str | None = None
+    numeric_value: float | None = None
+    period_start: date | None = None
+    fiscal_year: int | None = None
+    fiscal_period: str | None = None
+    frame: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class XbrlFact:
+    """Persisted XBRL financial fact from a SEC filing."""
+
+    id: int
+    filing_id: int
+    taxonomy: str
+    concept: str
+    label: str | None
+    unit: str
+    value: str
+    numeric_value: float | None
+    period_start: date | None
+    period_end: date
+    fiscal_year: int | None
+    fiscal_period: str | None
+    frame: str | None
+    created_at: datetime

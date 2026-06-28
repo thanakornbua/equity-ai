@@ -75,6 +75,13 @@ class HttpSecMetadataClient:
             filings=filings,
         )
 
+    def get_company_xbrl_facts(self, cik: str) -> dict:
+        """Fetch all XBRL facts for a company from the SEC companyfacts API."""
+
+        normalized_cik = normalize_cik(cik)
+        response = self._get(f"{SEC_DATA_URL}/api/xbrl/companyfacts/CIK{normalized_cik}.json")
+        return response.json()
+
     def download_filing_document(
         self, cik: str, accession_number: str, document_name: str
     ) -> bytes:

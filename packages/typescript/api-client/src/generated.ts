@@ -44,6 +44,12 @@ export interface ApiEnvelope_FilingDownloadResponse_ {
   "errors"?: ApiError[];
 }
 
+export interface ApiEnvelope_FilingParseResponse_ {
+  "data": FilingParseResponse;
+  "meta": ResponseMeta;
+  "errors"?: ApiError[];
+}
+
 export interface ApiEnvelope_HealthResponse_ {
   "data": HealthResponse;
   "meta": ResponseMeta;
@@ -56,8 +62,26 @@ export interface ApiEnvelope_ModelStatusResponse_ {
   "errors"?: ApiError[];
 }
 
+export interface ApiEnvelope_XbrlExtractResponse_ {
+  "data": XbrlExtractResponse;
+  "meta": ResponseMeta;
+  "errors"?: ApiError[];
+}
+
 export interface ApiEnvelope_list_FilingResponse__ {
   "data": FilingResponse[];
+  "meta": ResponseMeta;
+  "errors"?: ApiError[];
+}
+
+export interface ApiEnvelope_list_FilingSectionResponse__ {
+  "data": FilingSectionResponse[];
+  "meta": ResponseMeta;
+  "errors"?: ApiError[];
+}
+
+export interface ApiEnvelope_list_XbrlFactResponse__ {
+  "data": XbrlFactResponse[];
   "meta": ResponseMeta;
   "errors"?: ApiError[];
 }
@@ -121,6 +145,13 @@ export interface FilingDownloadResponse {
   "status": string;
 }
 
+export interface FilingParseResponse {
+  "filing_id": number;
+  "sections_created": number;
+  "chunks_created": number;
+  "status": string;
+}
+
 export interface FilingResponse {
   "id": number;
   "company_id": number;
@@ -131,6 +162,16 @@ export interface FilingResponse {
   "primary_document": string;
   "is_amendment": boolean;
   "status": string;
+}
+
+export interface FilingSectionResponse {
+  "id": number;
+  "filing_id": number;
+  "parent_id": number | null;
+  "canonical_name": string;
+  "heading": string;
+  "sequence": number;
+  "chunk_count": number;
 }
 
 export interface HTTPValidationError {
@@ -193,6 +234,28 @@ export interface ValidationError {
 };
 }
 
+export interface XbrlExtractResponse {
+  "filing_id": number;
+  "facts_created": number;
+  "status": string;
+}
+
+export interface XbrlFactResponse {
+  "id": number;
+  "filing_id": number;
+  "taxonomy": string;
+  "concept": string;
+  "label": string | null;
+  "unit": string;
+  "value": string;
+  "numeric_value": number | null;
+  "period_start": string | null;
+  "period_end": string;
+  "fiscal_year": number | null;
+  "fiscal_period": string | null;
+  "frame": string | null;
+}
+
 export interface ApiClientOptions {
   baseUrl: string;
   fetcher?: typeof fetch;
@@ -204,7 +267,7 @@ export class ApiClient {
 
   constructor(options: ApiClientOptions) {
     this.baseUrl = options.baseUrl.replace(/\/$/, "");
-    this.fetcher = options.fetcher ?? fetch;
+    this.fetcher = options.fetcher ?? fetch.bind(globalThis);
   }
 
   async getSystemHealth(init?: RequestInit): Promise<ApiEnvelope_HealthResponse_> {
@@ -260,8 +323,11 @@ export class ApiClient {
 
   async listCompanyFilings(params: {
   "company_id": number;
-}, init?: RequestInit): Promise<ApiEnvelope_list_FilingResponse__> {
-    return this.request<ApiEnvelope_list_FilingResponse__>(`/api/v1/companies/${params.company_id}/filings`, undefined, {
+} & { query?: {
+  "form_type"?: string | null;
+  "limit"?: number;
+} }, init?: RequestInit): Promise<ApiEnvelope_list_FilingResponse__> {
+    return this.request<ApiEnvelope_list_FilingResponse__>(`/api/v1/companies/${params.company_id}/filings`, params.query, {
       ...init
     });
   }
@@ -279,6 +345,42 @@ export class ApiClient {
 }, init?: RequestInit): Promise<ApiEnvelope_FilingDownloadResponse_> {
     return this.request<ApiEnvelope_FilingDownloadResponse_>(`/api/v1/filings/${params.filing_id}/download`, undefined, {
       ...init, method: "POST"
+    });
+  }
+
+  async parseFiling(params: {
+  "filing_id": number;
+}, init?: RequestInit): Promise<ApiEnvelope_FilingParseResponse_> {
+    return this.request<ApiEnvelope_FilingParseResponse_>(`/api/v1/filings/${params.filing_id}/parse`, undefined, {
+      ...init, method: "POST"
+    });
+  }
+
+  async listFilingSections(params: {
+  "filing_id": number;
+}, init?: RequestInit): Promise<ApiEnvelope_list_FilingSectionResponse__> {
+    return this.request<ApiEnvelope_list_FilingSectionResponse__>(`/api/v1/filings/${params.filing_id}/sections`, undefined, {
+      ...init
+    });
+  }
+
+  async extractXbrlFacts(params: {
+  "filing_id": number;
+}, init?: RequestInit): Promise<ApiEnvelope_XbrlExtractResponse_> {
+    return this.request<ApiEnvelope_XbrlExtractResponse_>(`/api/v1/filings/${params.filing_id}/extract-xbrl`, undefined, {
+      ...init, method: "POST"
+    });
+  }
+
+  async listXbrlFacts(params: {
+  "filing_id": number;
+} & { query?: {
+  "taxonomy"?: string | null;
+  "concept"?: string | null;
+  "limit"?: number;
+} }, init?: RequestInit): Promise<ApiEnvelope_list_XbrlFactResponse__> {
+    return this.request<ApiEnvelope_list_XbrlFactResponse__>(`/api/v1/filings/${params.filing_id}/xbrl-facts`, params.query, {
+      ...init
     });
   }
 
