@@ -1,0 +1,63 @@
+[project]
+name = "equity-ai"
+version = "0.1.0"
+description = "Local-first investment research operating system foundation."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "beautifulsoup4>=4.12.0",
+    "fastapi>=0.115.0",
+    "httpx>=0.28.0",
+    "loguru>=0.7.2",
+    "lxml>=5.3.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    "sqlmodel>=0.0.22",
+    "typer>=0.15.0",
+    "uvicorn[standard]>=0.32.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+addopts = "-q"
+pythonpath = [
+    "apps/api",
+    "apps/worker",
+    "apps/cli",
+    "packages/python/equity_core",
+    "packages/python/equity_domain",
+    "packages/python/equity_infra",
+    "packages/python/equity_ai",
+    "packages/python/equity_sec",
+    "packages/python/equity_financials",
+    "packages/python/equity_reporting",
+]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = [
+    "apps/api",
+    "apps/worker",
+    "apps/cli",
+    "packages/python",
+    "tests",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ANN", "S"]
+ignore = ["S101"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

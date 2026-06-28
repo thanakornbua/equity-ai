@@ -1,0 +1,14 @@
+{
+  "name": "equity-ai",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "web:dev": "pnpm --filter @equity-ai/web dev",
+    "web:build": "pnpm --filter @equity-ai/web build",
+    "web:lint": "pnpm --filter @equity-ai/web lint"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
+

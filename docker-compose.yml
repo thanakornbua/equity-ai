@@ -1,0 +1,58 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      EQUITY_AI_ENVIRONMENT: development
+      EQUITY_AI_BIND_HOST: 0.0.0.0
+      EQUITY_AI_DATA_ROOT: /data
+      EQUITY_AI_DATABASE_PATH: /data/equity-ai.sqlite3
+      EQUITY_AI_MODEL_PROVIDER: disabled
+    ports:
+      - "8000:8000"
+    volumes:
+      - equity_ai_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/system/health', timeout=2).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["uv", "run", "python", "-m", "equity_worker.main", "validate"]
+    environment:
+      EQUITY_AI_ENVIRONMENT: development
+      EQUITY_AI_DATA_ROOT: /data
+      EQUITY_AI_DATABASE_PATH: /data/equity-ai.sqlite3
+      EQUITY_AI_MODEL_PROVIDER: disabled
+    volumes:
+      - equity_ai_data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  model:
+    image: ghcr.io/ggerganov/llama.cpp:server
+    profiles: ["model"]
+    command: ["--host", "0.0.0.0", "--port", "8080"]
+    ports:
+      - "8080:8080"
+
+volumes:
+  equity_ai_data:

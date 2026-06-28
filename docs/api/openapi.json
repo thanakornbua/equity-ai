@@ -1,0 +1,1327 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Equity-AI API",
+    "summary": "Local-first investment research operating system API.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/system/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Get API readiness",
+        "description": "Return API readiness and sanitized foundational runtime configuration.",
+        "operationId": "get_system_health",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_HealthResponse_"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/config": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get sanitized runtime configuration",
+        "description": "Return sanitized runtime configuration values.",
+        "operationId": "get_admin_config",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_ConfigResponse_"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/database": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get SQLite migration status",
+        "description": "Return configured SQLite migration status.",
+        "operationId": "get_admin_database_status",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_DatabaseStatusResponse_"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/models": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get configured model runtime status",
+        "description": "Return configured model runtime status without contacting providers.",
+        "operationId": "get_admin_model_status",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_ModelStatusResponse_"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/companies": {
+      "get": {
+        "tags": [
+          "companies"
+        ],
+        "summary": "Search local and SEC company metadata",
+        "description": "Search locally persisted companies and SEC ticker metadata.",
+        "operationId": "search_companies",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_CompanySearchResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/companies/sync": {
+      "post": {
+        "tags": [
+          "companies"
+        ],
+        "summary": "Sync SEC company submissions metadata",
+        "description": "Sync SEC company identity and recent filing metadata.",
+        "operationId": "sync_company_metadata",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanySyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_CompanySyncResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/companies/{company_id}": {
+      "get": {
+        "tags": [
+          "companies"
+        ],
+        "summary": "Get local company identity",
+        "description": "Return a locally persisted company identity.",
+        "operationId": "get_company",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Company Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_CompanyResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/companies/{company_id}/filings": {
+      "get": {
+        "tags": [
+          "companies"
+        ],
+        "summary": "List local SEC filing metadata for a company",
+        "description": "Return locally stored filing metadata for a company.",
+        "operationId": "list_company_filings",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Company Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_list_FilingResponse__"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/filings/{filing_id}": {
+      "get": {
+        "tags": [
+          "filings"
+        ],
+        "summary": "Get filing detail with source documents",
+        "description": "Return a locally stored filing and its downloaded artifacts.",
+        "operationId": "get_filing",
+        "parameters": [
+          {
+            "name": "filing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Filing Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_FilingDetailResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/filings/{filing_id}/download": {
+      "post": {
+        "tags": [
+          "filings"
+        ],
+        "summary": "Download and store the primary filing document",
+        "description": "Download the primary document for a filing and persist it as a local artifact.",
+        "operationId": "download_filing",
+        "parameters": [
+          {
+            "name": "filing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Filing Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEnvelope_FilingDownloadResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiEnvelope_CompanyResponse_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CompanyResponse",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[CompanyResponse]"
+      },
+      "ApiEnvelope_CompanySearchResponse_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CompanySearchResponse",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[CompanySearchResponse]"
+      },
+      "ApiEnvelope_CompanySyncResponse_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CompanySyncResponse",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[CompanySyncResponse]"
+      },
+      "ApiEnvelope_ConfigResponse_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ConfigResponse",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[ConfigResponse]"
+      },
+      "ApiEnvelope_DatabaseStatusResponse_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DatabaseStatusResponse",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[DatabaseStatusResponse]"
+      },
+      "ApiEnvelope_FilingDetailResponse_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FilingDetailResponse",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[FilingDetailResponse]"
+      },
+      "ApiEnvelope_FilingDownloadResponse_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FilingDownloadResponse",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[FilingDownloadResponse]"
+      },
+      "ApiEnvelope_HealthResponse_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/HealthResponse",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[HealthResponse]"
+      },
+      "ApiEnvelope_ModelStatusResponse_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ModelStatusResponse",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[ModelStatusResponse]"
+      },
+      "ApiEnvelope_list_FilingResponse__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FilingResponse"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Response payload."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Response metadata."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Partial response errors."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiEnvelope[list[FilingResponse]]"
+      },
+      "ApiError": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Stable machine-readable error code."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "User-safe error message."
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail",
+            "description": "Structured error detail."
+          },
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id",
+            "description": "Request trace identifier."
+          },
+          "retryable": {
+            "type": "boolean",
+            "title": "Retryable",
+            "description": "Whether retrying may resolve the error."
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "trace_id",
+          "retryable"
+        ],
+        "title": "ApiError",
+        "description": "Machine-readable API error returned to clients."
+      },
+      "CompanyResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Internal company identifier."
+          },
+          "cik": {
+            "type": "string",
+            "title": "Cik",
+            "description": "Ten-digit SEC CIK."
+          },
+          "legal_name": {
+            "type": "string",
+            "title": "Legal Name",
+            "description": "Company legal name."
+          },
+          "securities": {
+            "items": {
+              "$ref": "#/components/schemas/SecurityResponse"
+            },
+            "type": "array",
+            "title": "Securities",
+            "description": "Known securities."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "cik",
+          "legal_name",
+          "securities"
+        ],
+        "title": "CompanyResponse",
+        "description": "Company identity response."
+      },
+      "CompanySearchResponse": {
+        "properties": {
+          "local": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyResponse"
+            },
+            "type": "array",
+            "title": "Local",
+            "description": "Companies already stored locally."
+          },
+          "sec_matches": {
+            "items": {
+              "$ref": "#/components/schemas/SecCompanyMatchResponse"
+            },
+            "type": "array",
+            "title": "Sec Matches",
+            "description": "Matches from SEC ticker metadata."
+          }
+        },
+        "type": "object",
+        "required": [
+          "local",
+          "sec_matches"
+        ],
+        "title": "CompanySearchResponse",
+        "description": "Combined local and SEC company search response."
+      },
+      "CompanySyncRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Query",
+            "description": "Ticker, CIK, or company name."
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "CompanySyncRequest",
+        "description": "Request to sync SEC company submissions metadata."
+      },
+      "CompanySyncResponse": {
+        "properties": {
+          "company": {
+            "$ref": "#/components/schemas/CompanyResponse",
+            "description": "Local company identity."
+          },
+          "filings_synced": {
+            "type": "integer",
+            "title": "Filings Synced",
+            "description": "Number of filing metadata rows upserted."
+          }
+        },
+        "type": "object",
+        "required": [
+          "company",
+          "filings_synced"
+        ],
+        "title": "CompanySyncResponse",
+        "description": "Result of syncing SEC company submissions metadata."
+      },
+      "ConfigResponse": {
+        "properties": {
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Values",
+            "description": "Sanitized configuration values."
+          }
+        },
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "title": "ConfigResponse",
+        "description": "Sanitized runtime configuration response."
+      },
+      "DatabaseStatusResponse": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "Configured SQLite database path."
+          },
+          "current_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Version",
+            "description": "Latest applied migration version."
+          },
+          "applied_versions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Applied Versions",
+            "description": "Applied migration versions."
+          },
+          "migrations_path": {
+            "type": "string",
+            "title": "Migrations Path",
+            "description": "Configured migration directory."
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "current_version",
+          "applied_versions",
+          "migrations_path"
+        ],
+        "title": "DatabaseStatusResponse",
+        "description": "SQLite migration status response."
+      },
+      "FilingDetailResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Internal filing identifier."
+          },
+          "company_id": {
+            "type": "integer",
+            "title": "Company Id",
+            "description": "Internal company identifier."
+          },
+          "accession_number": {
+            "type": "string",
+            "title": "Accession Number",
+            "description": "SEC accession number."
+          },
+          "form_type": {
+            "type": "string",
+            "title": "Form Type",
+            "description": "SEC form type."
+          },
+          "filed_at": {
+            "type": "string",
+            "title": "Filed At",
+            "description": "Filing date."
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End",
+            "description": "Reported period end date."
+          },
+          "primary_document": {
+            "type": "string",
+            "title": "Primary Document",
+            "description": "Primary filing document filename."
+          },
+          "is_amendment": {
+            "type": "boolean",
+            "title": "Is Amendment",
+            "description": "Whether this is an amended filing."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Local metadata status."
+          },
+          "source_documents": {
+            "items": {
+              "$ref": "#/components/schemas/SourceDocumentResponse"
+            },
+            "type": "array",
+            "title": "Source Documents",
+            "description": "Downloaded artifact records."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "company_id",
+          "accession_number",
+          "form_type",
+          "filed_at",
+          "period_end",
+          "primary_document",
+          "is_amendment",
+          "status",
+          "source_documents"
+        ],
+        "title": "FilingDetailResponse",
+        "description": "Filing metadata with associated source documents."
+      },
+      "FilingDownloadResponse": {
+        "properties": {
+          "filing_id": {
+            "type": "integer",
+            "title": "Filing Id",
+            "description": "Internal filing identifier."
+          },
+          "documents_saved": {
+            "type": "integer",
+            "title": "Documents Saved",
+            "description": "Number of new artifact records created."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Updated filing status."
+          }
+        },
+        "type": "object",
+        "required": [
+          "filing_id",
+          "documents_saved",
+          "status"
+        ],
+        "title": "FilingDownloadResponse",
+        "description": "Result of a filing document download request."
+      },
+      "FilingResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Internal filing identifier."
+          },
+          "company_id": {
+            "type": "integer",
+            "title": "Company Id",
+            "description": "Internal company identifier."
+          },
+          "accession_number": {
+            "type": "string",
+            "title": "Accession Number",
+            "description": "SEC accession number."
+          },
+          "form_type": {
+            "type": "string",
+            "title": "Form Type",
+            "description": "SEC form type."
+          },
+          "filed_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Filed At",
+            "description": "Filing date."
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End",
+            "description": "Reported period end date."
+          },
+          "primary_document": {
+            "type": "string",
+            "title": "Primary Document",
+            "description": "Primary filing document filename."
+          },
+          "is_amendment": {
+            "type": "boolean",
+            "title": "Is Amendment",
+            "description": "Whether this is an amended filing."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Local metadata status."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "company_id",
+          "accession_number",
+          "form_type",
+          "filed_at",
+          "period_end",
+          "primary_document",
+          "is_amendment",
+          "status"
+        ],
+        "title": "FilingResponse",
+        "description": "SEC filing metadata response."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Service readiness state."
+          },
+          "service": {
+            "type": "string",
+            "title": "Service",
+            "description": "Service identifier."
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment",
+            "description": "Configured runtime environment."
+          },
+          "data_root": {
+            "type": "string",
+            "title": "Data Root",
+            "description": "Configured local data root."
+          },
+          "model_provider": {
+            "type": "string",
+            "title": "Model Provider",
+            "description": "Configured model provider key."
+          },
+          "database_current_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Database Current Version",
+            "description": "Latest applied database migration."
+          },
+          "storage_ready": {
+            "type": "boolean",
+            "title": "Storage Ready",
+            "description": "Whether configured local storage is writable."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "environment",
+          "data_root",
+          "model_provider",
+          "database_current_version",
+          "storage_ready"
+        ],
+        "title": "HealthResponse",
+        "description": "Readiness information for the API process."
+      },
+      "ModelStatusResponse": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider",
+            "description": "Configured model provider key."
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured",
+            "description": "Whether a runtime provider is configured."
+          },
+          "details": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Details",
+            "description": "Provider-specific safe details."
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "configured",
+          "details"
+        ],
+        "title": "ModelStatusResponse",
+        "description": "Configured model runtime status response."
+      },
+      "ResponseMeta": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id",
+            "description": "Request trace identifier."
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "Non-fatal response warnings."
+          }
+        },
+        "type": "object",
+        "required": [
+          "trace_id"
+        ],
+        "title": "ResponseMeta",
+        "description": "Metadata attached to every JSON response envelope."
+      },
+      "SecCompanyMatchResponse": {
+        "properties": {
+          "cik": {
+            "type": "string",
+            "title": "Cik",
+            "description": "Ten-digit SEC CIK."
+          },
+          "legal_name": {
+            "type": "string",
+            "title": "Legal Name",
+            "description": "Company legal name."
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker",
+            "description": "Ticker symbol."
+          },
+          "exchange": {
+            "type": "string",
+            "title": "Exchange",
+            "description": "Exchange code."
+          }
+        },
+        "type": "object",
+        "required": [
+          "cik",
+          "legal_name",
+          "ticker",
+          "exchange"
+        ],
+        "title": "SecCompanyMatchResponse",
+        "description": "SEC company search match response."
+      },
+      "SecurityResponse": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker",
+            "description": "Ticker symbol."
+          },
+          "exchange": {
+            "type": "string",
+            "title": "Exchange",
+            "description": "Exchange code."
+          },
+          "security_type": {
+            "type": "string",
+            "title": "Security Type",
+            "description": "Security type."
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Whether the security is active."
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "exchange",
+          "security_type",
+          "active"
+        ],
+        "title": "SecurityResponse",
+        "description": "Listed security response."
+      },
+      "SourceDocumentResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Internal source document identifier."
+          },
+          "filing_id": {
+            "type": "integer",
+            "title": "Filing Id",
+            "description": "Filing this document belongs to."
+          },
+          "document_type": {
+            "type": "string",
+            "title": "Document Type",
+            "description": "Document type such as primary or exhibit."
+          },
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "Relative path from the data root."
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256",
+            "description": "SHA-256 checksum of the stored file."
+          },
+          "mime_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mime Type",
+            "description": "MIME type if known."
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url",
+            "description": "URL the document was downloaded from."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "When the artifact was stored."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filing_id",
+          "document_type",
+          "path",
+          "sha256",
+          "mime_type",
+          "source_url",
+          "created_at"
+        ],
+        "title": "SourceDocumentResponse",
+        "description": "Source document artifact response."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PYTHONPATH_VALUE="${ROOT_DIR}/apps/api:${ROOT_DIR}/apps/worker:${ROOT_DIR}/apps/cli:${ROOT_DIR}/packages/python/equity_core:${ROOT_DIR}/packages/python/equity_domain:${ROOT_DIR}/packages/python/equity_infra:${ROOT_DIR}/packages/python/equity_ai:${ROOT_DIR}/packages/python/equity_sec:${ROOT_DIR}/packages/python/equity_financials:${ROOT_DIR}/packages/python/equity_reporting"
+
+cd "${ROOT_DIR}"
+PYTHONPATH="${PYTHONPATH_VALUE}${PYTHONPATH:+:${PYTHONPATH}}" uv run python -m equity_cli.main "$@"
+
